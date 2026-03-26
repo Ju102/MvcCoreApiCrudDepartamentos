@@ -1,0 +1,123 @@
+﻿<div class="container mt-4">
+    <div class="row text-center mb-4">
+        <h2 class="text-primary fw-bold">Gestión de Departamentos (Cliente SPA)</h2>
+        <p class="text-muted">Consumiendo la API mediante JavaScript (jQuery)</p>
+    </div>
+
+    <div class="row">
+        <!-- Formulario CRUD -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0">Formulario</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form onsubmit="return false;">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="cajaid">ID</label>
+                            <input type="text" class="form-control" id="cajaid" placeholder="Ej: 10" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="cajanombre">Nombre</label>
+                            <input type="text" class="form-control" id="cajanombre" placeholder="Ej: Informática" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="cajalocalidad">Localidad</label>
+                            <input type="text" class="form-control" id="cajalocalidad" placeholder="Ej: Madrid" />
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="button" class="btn btn-success" id="botoninsert">
+                                Insertar Departamento
+                            </button>
+                            <button type="button" class="btn btn-warning" id="botonupdate">
+                                Modificar Departamento
+                            </button>
+                            <button type="button" class="btn btn-danger" id="botondelete">
+                                Eliminar Departamento
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Datos -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-3 overflow-hidden h-100">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0">Lista de Departamentos</h4>
+                </div>
+                <div class="table-responsive mb-0 p-0">
+                    <table id="tabladepartamentos" class="table table-hover table-striped mb-0 align-middle">
+                        <thead class="table-secondary text-center">
+                            <tr>
+                                <th class="py-3">ID</th>
+                                <th class="py-3 text-start">Nombre</th>
+                                <th class="py-3 text-start">Localidad</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-center">
+                            <!-- Datos inyectados dinámicamente vía JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/serviceapidepartamentos.js"></script>
+    <script>
+
+        $(document).ready(function() {
+            loadDepartamentos();
+
+            $("#botoninsert").click(function() {
+                let id = parseInt($("#cajaid").val());
+                let nombre = $("#cajanombre").val();
+                let localidad = $("#cajalocalidad").val();
+
+                createDepartamentoAsync(id, nombre, localidad, function() {
+                    loadDepartamentos();
+                });
+            });
+
+            $("#botonupdate").click(function() {
+                let id = parseInt($("#cajaid").val());
+                let nombre = $("#cajanombre").val();
+                let localidad = $("#cajalocalidad").val();
+
+                updateDepartamentoAsync(id, nombre, localidad, function() {
+                    loadDepartamentos();
+                });
+            });
+
+            $("#botondelete").click(function() {
+                let id = $("#cajaid").val();
+                deleteDepartamentoAsync(id, function() {
+                    loadDepartamentos();
+                });
+
+            });
+        });
+
+        function loadDepartamentos() {
+            getDepartamentosAsync(function(data) {
+                var html = "";
+                $.each(data, function(index, dept) {
+                    html += "<tr>";
+                    html += "<td class='fw-bold'>" + dept.idDepartamento + "</td>";
+                    html += "<td class='text-start'>" + dept.nombre + "</td>";
+                    html += "<td class='text-start'>" + dept.localidad + "</td>";
+                    html += "</tr>";
+                });
+
+                $("#tabladepartamentos tbody").html(html);
+            });
+        }
+    </script>
+}
